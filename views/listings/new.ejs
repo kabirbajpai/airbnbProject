@@ -1,57 +1,53 @@
-<% layout("layouts/boilerplate")%>
+<% layout("layouts/boilerplate") %>
 
+<div class="row mt-4 mb-5">
+    <div class="col-12 col-md-10 col-lg-7 mx-auto">
+        <div class="card border rounded-4 shadow-sm p-4 p-md-5">
+            <h2 class="fw-bold mb-1">Airbnb your home</h2>
+            <p class="text-muted small mb-4">Share your space with travellers around the world.</p>
 
-
-    
-        <div class="container">
-            <h1>create a new listing</h1>
             <form method="post" action="/listings" novalidate class="needs-validation">
                 <div class="mb-3">
-                    <label for="title" class="form-label">title</label>
-                    <input type="text" name="title" placeholder="your title" class="form-control" required>
-
+                    <label for="title" class="form-label small fw-semibold">Title</label>
+                    <input type="text" id="title" name="title" placeholder="Cozy beachfront villa with ocean view" class="form-control airbnb-form-control" required>
+                    <div class="invalid-feedback">Please enter a title.</div>
                 </div>
+
                 <div class="mb-3">
-                    <label for="description" class="form-label">description</label>
-                    <textarea name="description" type="text" class="form-control" required></textarea>
-
+                    <label for="description" class="form-label small fw-semibold">Description</label>
+                    <textarea id="description" name="description" rows="4" placeholder="Describe what makes your place special..." class="form-control airbnb-form-control" required></textarea>
+                    <div class="invalid-feedback">Please enter a description.</div>
                 </div>
+
                 <div class="mb-3">
-                    <label for="image" class="form-label">image link</label>
-                    <input type="text" name="image" placeholder="your image url" class="form-control">
-
-
+                    <label for="image" class="form-label small fw-semibold">Image URL</label>
+                    <input type="text" id="image" name="image" placeholder="https://example.com/image.jpg" class="form-control airbnb-form-control">
                 </div>
-                <div class="mb-3">
-                    <label for="price" class="form-label">price</label>
-                    <input type="number" name="price" placeholder="your asked price" class="form-control" required>
 
-
+                <div class="row g-3">
+                    <div class="mb-3 col-md-5">
+                        <label for="price" class="form-label small fw-semibold">Price per night (₹)</label>
+                        <input type="number" id="price" name="price" placeholder="3500" class="form-control airbnb-form-control" min="1" required>
+                        <div class="invalid-feedback">Please enter a valid price.</div>
+                    </div>
+                    <div class="mb-3 col-md-7">
+                        <label for="country" class="form-label small fw-semibold">Country</label>
+                        <input type="text" id="country" name="country" placeholder="India" class="form-control airbnb-form-control" required>
+                        <div class="invalid-feedback">Please enter a country.</div>
+                    </div>
                 </div>
-                <div class="mb-3">
-                    <label for="country" class="form-label">country</label>
-                    <input type="text" name="country" placeholder="your country" class="form-control" required>
+
+                <div class="mb-4">
+                    <label for="location" class="form-label small fw-semibold">Location</label>
+                    <input type="text" id="location" name="location" placeholder="Jaipur, Rajasthan" class="form-control airbnb-form-control" required>
+                    <div class="invalid-feedback">Please enter a location.</div>
                 </div>
-                <div class="mb-3">
-                    <label for="location" class="form-label">location</label>
-                    <input type="text" name="location" placeholder="your location" class="form-control" required>
 
+                <div class="d-flex justify-content-end gap-2">
+                    <a href="/listings" class="btn airbnb-outline-btn px-4 py-2">Cancel</a>
+                    <button class="btn airbnb-cta-btn px-4 py-2">Publish listing</button>
                 </div>
-                <br>
-                <button class="btn btn-dark add-btn">Add</button>
-                <br></br>
-
-
-
-
-
-
-
-
-
             </form>
-
         </div>
-
-      
-
+    </div>
+</div>

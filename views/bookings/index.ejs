@@ -1,0 +1,71 @@
+<% layout("layouts/boilerplate") %>
+
+<div class="mt-4 mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3><i class="fa-solid fa-suitcase-rolling me-2" style="color: #fe424d;"></i>My Bookings</h3>
+        <a href="/listings" class="btn btn-outline-dark btn-sm">Explore Stays</a>
+    </div>
+
+    <% if (!bookings || bookings.length === 0) { %>
+        <div class="card border-0 shadow-sm rounded-4 p-5 text-center">
+            <i class="fa-regular fa-calendar-xmark text-muted mb-3" style="font-size: 2.5rem;"></i>
+            <h5>No bookings yet</h5>
+            <p class="text-muted">Find a stay you love and book it securely with our payment gateway.</p>
+            <div>
+                <a href="/listings" class="btn add-btn text-white">Browse Listings</a>
+            </div>
+        </div>
+    <% } else { %>
+        <div class="row g-4">
+            <% for (let b of bookings) { %>
+                <div class="col-md-6">
+                    <div class="card shadow-sm border-0 rounded-4 h-100">
+                        <div class="card-body p-4 d-flex flex-column justify-content-between">
+                            <div>
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <div>
+                                        <h5 class="fw-bold mb-1">
+                                            <% if (b.listing) { %>
+                                                <a href="/listings/<%= b.listing._id %>" class="text-decoration-none text-dark"><%= b.listingTitle %></a>
+                                            <% } else { %>
+                                                <%= b.listingTitle %>
+                                            <% } %>
+                                        </h5>
+                                        <p class="text-muted small mb-2"><%= b.listingLocation %></p>
+                                    </div>
+                                    <span class="badge <%= b.bookingStatus === 'confirmed' ? 'bg-success' : (b.bookingStatus === 'cancelled' ? 'bg-danger' : 'bg-warning text-dark') %>">
+                                        <%= b.bookingStatus.toUpperCase() %>
+                                    </span>
+                                </div>
+
+                                <div class="small text-muted mb-3">
+                                    <div><b>Dates:</b> <%= b.checkIn.toDateString() %> → <%= b.checkOut.toDateString() %> (<%= b.nights %> nights)</div>
+                                    <div><b>Guests:</b> <%= b.guests %> | <b>Total:</b> ₹<%= b.totalAmount.toLocaleString("en-IN") %></div>
+                                    <div>
+                                        <b>Payment:</b>
+                                        <span class="badge <%= b.paymentStatus === 'paid' ? 'bg-success-subtle text-success' : (b.paymentStatus === 'refunded' ? 'bg-info-subtle text-info' : 'bg-warning-subtle text-warning-emphasis') %>">
+                                            <%= b.paymentStatus.toUpperCase() %>
+                                        </span>
+                                        <span class="ms-1 text-muted">(<%= b.paymentGateway %>)</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="d-flex flex-wrap gap-2 pt-2 border-top">
+                                <% if (b.paymentStatus !== 'paid' && b.bookingStatus !== 'cancelled') { %>
+                                    <a href="/bookings/<%= b._id %>/checkout" class="btn btn-sm add-btn text-white">Complete Payment</a>
+                                <% } %>
+                                <a href="/bookings/<%= b._id %>/receipt" class="btn btn-sm btn-outline-dark">Receipt</a>
+                                <% if (b.bookingStatus !== 'cancelled') { %>
+                                    <form action="/bookings/<%= b._id %>/cancel" method="POST" class="d-inline" onsubmit="return confirm('Cancel this booking?')">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Cancel</button>
+                                    </form>
+                                <% } %>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            <% } %>
+        </div>
+    <% } %>
+</div>

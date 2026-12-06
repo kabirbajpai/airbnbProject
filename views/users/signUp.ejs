@@ -1,58 +1,58 @@
 <% layout("layouts/boilerplate") %>
 
-<div class="container">
-    <h1>Create an Account</h1>
+<div class="auth-card">
+    <div class="auth-card-header">Sign up</div>
+    <div class="auth-card-body">
+        <h4 class="fw-bold mb-1">Welcome to Wanderlust</h4>
+        <p class="text-muted small mb-4">Create an account to book unique stays or host your own space.</p>
 
-    <form method="post" action="/signup" novalidate class="needs-validation">
-
-        <div class="mb-3">
-            <label for="username" class="form-label">Username</label>
-            <input 
-                type="text" 
-                name="username" 
-                id="username"
-                placeholder="Enter your username" 
-                class="form-control" 
-                required
-            >
-            <div class="invalid-feedback">
-                Please enter a username.
+        <form method="post" action="/signup" novalidate class="needs-validation">
+            <div class="mb-3">
+                <label for="username" class="form-label small fw-semibold">Username</label>
+                <input
+                    type="text"
+                    name="username"
+                    id="username"
+                    placeholder="Choose a username"
+                    class="form-control airbnb-form-control"
+                    required
+                >
+                <div class="invalid-feedback">Please enter a username.</div>
             </div>
-        </div>
 
-        <div class="mb-3">
-            <label for="email" class="form-label">Email</label>
-            <input 
-                type="email" 
-                name="email" 
-                id="email"
-                placeholder="Enter your email" 
-                class="form-control" 
-                required
-            >
-            <div class="invalid-feedback">
-                Please enter a valid email.
+            <div class="mb-3">
+                <label for="email" class="form-label small fw-semibold">Email</label>
+                <input
+                    type="email"
+                    name="email"
+                    id="email"
+                    placeholder="you@example.com"
+                    class="form-control airbnb-form-control"
+                    required
+                >
+                <div class="invalid-feedback">Please enter a valid email.</div>
             </div>
-        </div>
 
-        <div class="mb-3">
-            <label for="password" class="form-label">Password</label>
-            <input 
-                type="password" 
-                name="password" 
-                id="password"
-                placeholder="Enter your password" 
-                class="form-control" 
-                required
-            >
-            <div class="invalid-feedback">
-                Please enter a password.
+            <div class="mb-4">
+                <label for="password" class="form-label small fw-semibold">Password</label>
+                <input
+                    type="password"
+                    name="password"
+                    id="password"
+                    placeholder="Create a password"
+                    class="form-control airbnb-form-control"
+                    required
+                >
+                <div class="invalid-feedback">Please enter a password.</div>
             </div>
-        </div>
 
-        <br>
-        <button class="btn btn-success">Sign Up</button>
-        <br><br>
+            <button class="btn airbnb-cta-btn w-100 py-3 fs-6">Agree and continue</button>
+        </form>
 
-    </form>
+        <hr class="my-4">
+        <p class="text-center small text-muted mb-0">
+            Already have an account?
+            <a href="/login" class="text-dark fw-semibold text-decoration-underline ms-1">Log in</a>
+        </p>
+    </div>
 </div>

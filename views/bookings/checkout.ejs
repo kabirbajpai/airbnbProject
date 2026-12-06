@@ -1,0 +1,208 @@
+<% layout("layouts/boilerplate") %>
+
+<div class="row mt-4 mb-5">
+    <div class="col-lg-7 mb-4">
+        <div class="card shadow-sm border-0 rounded-4">
+            <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+                <h4 class="mb-0"><i class="fa-solid fa-lock text-success me-2"></i>Secure Payment Gateway</h4>
+                <span class="badge <%= booking.paymentGateway === 'demo' ? 'bg-warning text-dark' : 'bg-primary' %>">
+                    <%= booking.paymentGateway === 'demo' ? 'Demo Test Gateway' : booking.paymentGateway.toUpperCase() %>
+                </span>
+            </div>
+            <div class="card-body p-4">
+                <% if (booking.paymentStatus === 'failed') { %>
+                    <div class="alert alert-danger">
+                        <i class="fa-solid fa-circle-exclamation me-1"></i>
+                        Previous payment attempt failed. Please try again.
+                    </div>
+                <% } %>
+
+                <% if (booking.paymentGateway === 'razorpay' && razorpayKeyId) { %>
+                    <p class="text-muted mb-3">
+                        Click below to complete your payment securely via <b>Razorpay</b> (Cards, UPI, Wallets, NetBanking).
+                    </p>
+                    <button id="rzp-pay-btn" class="btn add-btn text-white btn-lg w-100">
+                        Pay ₹<%= booking.totalAmount.toLocaleString("en-IN") %> with Razorpay
+                    </button>
+                    <form id="rzp-verify-form" action="/bookings/<%= booking._id %>/verify" method="POST" class="d-none">
+                        <input type="hidden" name="razorpay_order_id" id="rzp_order_id">
+                        <input type="hidden" name="razorpay_payment_id" id="rzp_payment_id">
+                        <input type="hidden" name="razorpay_signature" id="rzp_signature">
+                    </form>
+                    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+                    <script>
+                        document.getElementById("rzp-pay-btn").addEventListener("click", function () {
+                            const options = {
+                                key: "<%= razorpayKeyId %>",
+                                amount: "<%= booking.totalAmount * 100 %>",
+                                currency: "INR",
+                                name: "WanderLust",
+                                description: "<%= booking.listingTitle %>",
+                                order_id: "<%= booking.orderId %>",
+                                handler: function (response) {
+                                    document.getElementById("rzp_order_id").value = response.razorpay_order_id;
+                                    document.getElementById("rzp_payment_id").value = response.razorpay_payment_id;
+                                    document.getElementById("rzp_signature").value = response.razorpay_signature;
+                                    document.getElementById("rzp-verify-form").submit();
+                                },
+                                prefill: {
+                                    name: "<%= currUser.username %>",
+                                    email: "<%= currUser.email %>"
+                                },
+                                theme: { color: "#fe424d" }
+                            };
+                            const rzp = new Razorpay(options);
+                            rzp.open();
+                        });
+                    </script>
+                <% } else { %>
+                    <div class="alert alert-info py-2 small mb-3">
+                        <i class="fa-solid fa-circle-info me-1"></i>
+                        Running in built-in <b>Test Payment Gateway</b> mode. Add <code>RAZORPAY_KEY_ID</code> / <code>STRIPE_SECRET_KEY</code> to <code>.env</code> anytime to switch to live keys.
+                    </div>
+
+                    <ul class="nav nav-pills mb-3 gap-2" id="paymentMethodTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tab-card" type="button" data-method="card">
+                                <i class="fa-regular fa-credit-card me-1"></i> Card
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-upi" type="button" data-method="upi">
+                                <i class="fa-solid fa-mobile-screen-button me-1"></i> UPI
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-netbanking" type="button" data-method="netbanking">
+                                <i class="fa-solid fa-building-columns me-1"></i> NetBanking
+                            </button>
+                        </li>
+                    </ul>
+
+                    <form action="/bookings/<%= booking._id %>/verify" method="POST" id="demo-payment-form">
+                        <input type="hidden" name="paymentMethod" id="paymentMethodInput" value="card">
+                        <input type="hidden" name="simulateOutcome" id="simulateOutcomeInput" value="success">
+
+                        <div class="tab-content mb-4">
+                            <div class="tab-pane fade show active" id="tab-card">
+                                <div class="d-flex justify-content-end mb-2">
+                                    <button type="button" class="btn btn-sm btn-outline-secondary" id="fill-test-card">
+                                        Fill Test Card
+                                    </button>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Cardholder Name</label>
+                                    <input type="text" id="cardName" class="form-control" placeholder="Name on card" value="<%= currUser.username %>">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Card Number</label>
+                                    <input type="text" name="cardNumber" id="cardNumber" class="form-control" placeholder="4111 1111 1111 1111" maxlength="19">
+                                </div>
+                                <div class="row">
+                                    <div class="col-6 mb-3">
+                                        <label class="form-label">Expiry (MM/YY)</label>
+                                        <input type="text" id="cardExpiry" class="form-control" placeholder="12/29" maxlength="5">
+                                    </div>
+                                    <div class="col-6 mb-3">
+                                        <label class="form-label">CVV</label>
+                                        <input type="password" id="cardCvv" class="form-control" placeholder="123" maxlength="4">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="tab-pane fade" id="tab-upi">
+                                <div class="mb-3">
+                                    <label class="form-label">UPI ID / VPA</label>
+                                    <input type="text" name="upiId" id="upiId" class="form-control" placeholder="username@okaxis">
+                                    <div class="form-text">Example test UPI: <code>success@razorpay</code> or <code>guest@upi</code></div>
+                                </div>
+                            </div>
+
+                            <div class="tab-pane fade" id="tab-netbanking">
+                                <div class="mb-3">
+                                    <label class="form-label">Select Your Bank</label>
+                                    <select name="bankName" id="bankName" class="form-select">
+                                        <option value="HDFC Bank">HDFC Bank</option>
+                                        <option value="ICICI Bank">ICICI Bank</option>
+                                        <option value="State Bank of India">State Bank of India</option>
+                                        <option value="Axis Bank">Axis Bank</option>
+                                        <option value="Kotak Mahindra Bank">Kotak Mahindra Bank</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn add-btn text-white btn-lg" onclick="document.getElementById('simulateOutcomeInput').value='success'">
+                                <i class="fa-solid fa-shield-halved me-1"></i> Pay ₹<%= booking.totalAmount.toLocaleString("en-IN") %>
+                            </button>
+                            <button type="submit" class="btn btn-outline-danger btn-sm" onclick="document.getElementById('simulateOutcomeInput').value='fail'">
+                                Simulate Declined Payment
+                            </button>
+                        </div>
+                    </form>
+
+                    <script>
+                        document.querySelectorAll("#paymentMethodTabs button").forEach(btn => {
+                            btn.addEventListener("click", () => {
+                                document.getElementById("paymentMethodInput").value = btn.dataset.method;
+                            });
+                        });
+                        document.getElementById("fill-test-card").addEventListener("click", () => {
+                            document.getElementById("cardNumber").value = "4111 1111 1111 1111";
+                            document.getElementById("cardExpiry").value = "12/29";
+                            document.getElementById("cardCvv").value = "123";
+                        });
+                    </script>
+                <% } %>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card shadow-sm border-0 rounded-4">
+            <div class="card-body p-4">
+                <h5 class="mb-3">Booking Summary</h5>
+                <% if (booking.listing && booking.listing.image && booking.listing.image.url) { %>
+                    <img src="<%= booking.listing.image.url %>" alt="Listing" class="img-fluid rounded-3 mb-3" style="height: 160px; width: 100%; object-fit: cover;">
+                <% } %>
+                <h6 class="fw-bold mb-1"><%= booking.listingTitle %></h6>
+                <p class="text-muted small mb-3"><%= booking.listingLocation %></p>
+
+                <div class="border-top border-bottom py-2 mb-3 small">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span class="text-muted">Check-in</span>
+                        <b><%= booking.checkIn.toDateString() %></b>
+                    </div>
+                    <div class="d-flex justify-content-between mb-1">
+                        <span class="text-muted">Check-out</span>
+                        <b><%= booking.checkOut.toDateString() %></b>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span class="text-muted">Guests</span>
+                        <b><%= booking.guests %></b>
+                    </div>
+                </div>
+
+                <div class="small">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>₹<%= booking.nightlyPrice.toLocaleString("en-IN") %> × <%= booking.nights %> night<%= booking.nights > 1 ? 's' : '' %></span>
+                        <span>₹<%= booking.subtotal.toLocaleString("en-IN") %></span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Taxes & Service Fee (12%)</span>
+                        <span>₹<%= booking.taxAmount.toLocaleString("en-IN") %></span>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between fs-5 fw-bold">
+                        <span>Total (INR)</span>
+                        <span>₹<%= booking.totalAmount.toLocaleString("en-IN") %></span>
+                    </div>
+                    <div class="text-muted mt-2" style="font-size: 0.78rem;">
+                        Order ID: <code><%= booking.orderId %></code>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

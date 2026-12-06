@@ -1,49 +1,102 @@
-<nav class="navbar navbar-expand-md bg-body-light border-bottom sticky-top">
-  <div class="container-fluid">
-    <a class="navbar-brand" href="/listings"><i class="fa-solid fa-compass-drafting"></i></a>
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavAltMarkup">
+<nav class="navbar navbar-expand-md airbnb-navbar sticky-top">
+  <div class="container-xl px-3 px-md-4 d-flex align-items-center justify-content-between gap-2">
+    <!-- Brand -->
+    <a class="airbnb-brand" href="/listings">
+      <i class="fa-brands fa-airbnb"></i>
+      <span class="d-none d-sm-inline">wanderlust</span>
+    </a>
+
+    <!-- Official Airbnb 3-Segment Search Pill (Desktop) -->
+    <form action="/listings" method="GET" class="airbnb-search-pill mx-auto d-none d-md-flex" role="search">
+      <div class="airbnb-search-segment">
+        <input
+          type="search"
+          name="q"
+          value="<%= typeof searchQuery !== 'undefined' ? searchQuery : '' %>"
+          placeholder="Anywhere"
+          aria-label="Search destinations"
+        >
+      </div>
+      <span class="airbnb-search-divider d-none d-lg-block"></span>
+      <span class="airbnb-search-label d-none d-lg-inline" onclick="this.closest('form').querySelector('input').focus()">Any week</span>
+      <span class="airbnb-search-divider d-none d-lg-block"></span>
+      <span class="airbnb-search-label muted d-none d-lg-inline" onclick="this.closest('form').querySelector('input').focus()">Add guests</span>
+      <button type="submit" class="airbnb-search-btn" aria-label="Search">
+        <i class="fa-solid fa-magnifying-glass"></i>
+      </button>
+    </form>
+
+    <!-- Mobile Toggler -->
+    <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavAltMarkup" aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
       <span class="navbar-toggler-icon"></span>
     </button>
-    <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
-      <div class="navbar-nav">
-        <a class="nav-link" href="/listings">Explore</a>
-        
 
+    <!-- Right Controls -->
+    <div class="collapse navbar-collapse flex-grow-0" id="navbarNavAltMarkup">
+      <!-- Mobile search -->
+      <form action="/listings" method="GET" class="airbnb-search-pill my-2 d-flex d-md-none" role="search">
+        <div class="airbnb-search-segment">
+          <input
+            type="search"
+            name="q"
+            value="<%= typeof searchQuery !== 'undefined' ? searchQuery : '' %>"
+            placeholder="Where to?"
+            aria-label="Search destinations"
+          >
+        </div>
+        <button type="submit" class="airbnb-search-btn" aria-label="Search">
+          <i class="fa-solid fa-magnifying-glass"></i>
+        </button>
+      </form>
 
-      </div>
-      <div class="navbar-nav ms-auto">
-      <a class="nav-link" href="/listings/new">Airbnb your home</a>
+      <div class="navbar-nav align-items-md-center gap-1">
+        <a class="nav-link airbnb-host-link" href="/listings/new">Airbnb your home</a>
 
+        <% if (currUser && currUser.role === 'admin') { %>
+          <a class="nav-link airbnb-host-link text-danger" href="/admin">
+            <i class="fa-solid fa-user-shield me-1"></i>Admin
+          </a>
+        <% } %>
 
-        <%if(!currUser){%>
-          
-          <a class="nav-link" href="/signUp"><b>Sign Up</b></a>
-          <a class="nav-link" href="/login"><b>Login</b></a>
+        <a href="/listings" class="airbnb-globe-btn d-none d-md-inline-flex text-decoration-none" title="Explore all stays" aria-label="Language and region">
+          <i class="fa-solid fa-globe"></i>
+        </a>
 
-        <%}else{%>
-           <a class="nav-link" href="/logout"><b>Logout , </b></a>
-           <div class="mt-2">
-            <p>Logged in as : <%=currUser.username%></p>
-
-            
-           </div>
-           
-
-        <%}%>
-
-   
-
-          
-          
-         
-
-        
-
-
-        
-        
-
-
+        <!-- Airbnb Profile Dropdown Pill -->
+        <div class="dropdown ms-md-1">
+          <button class="airbnb-user-pill" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="fa-solid fa-bars text-dark small"></i>
+            <% if (currUser) { %>
+              <span class="airbnb-avatar"><%= currUser.username.charAt(0) %></span>
+            <% } else { %>
+              <span class="airbnb-avatar bg-secondary"><i class="fa-solid fa-user small"></i></span>
+            <% } %>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end airbnb-dropdown-menu">
+            <% if (!currUser) { %>
+              <li><a class="dropdown-item fw-semibold" href="/signUp">Sign up</a></li>
+              <li><a class="dropdown-item" href="/login">Log in</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item" href="/listings/new">Airbnb your home</a></li>
+              <li><a class="dropdown-item" href="/listings">Explore stays</a></li>
+            <% } else { %>
+              <li class="px-3 py-2 small text-muted">
+                Signed in as <b class="text-dark">@<%= currUser.username %></b>
+                <% if (currUser.role === 'admin') { %>
+                  <span class="badge bg-danger ms-1">Admin</span>
+                <% } %>
+              </li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item fw-semibold" href="/bookings"><i class="fa-solid fa-suitcase me-2 text-muted"></i>Trips & bookings</a></li>
+              <li><a class="dropdown-item" href="/listings/new"><i class="fa-solid fa-house-medical me-2 text-muted"></i>Airbnb your home</a></li>
+              <% if (currUser.role === 'admin') { %>
+                <li><a class="dropdown-item text-danger fw-semibold" href="/admin"><i class="fa-solid fa-user-shield me-2"></i>Admin dashboard</a></li>
+              <% } %>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item" href="/logout"><i class="fa-solid fa-right-from-bracket me-2 text-muted"></i>Log out</a></li>
+            <% } %>
+          </ul>
+        </div>
       </div>
     </div>
   </div>

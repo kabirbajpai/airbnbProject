@@ -1,6 +1,6 @@
-if(process.env.NODE_ENV!="production"){
+if (process.env.NODE_ENV != "production") {
     require('dotenv').config();
-    
+
 }
 
 
@@ -28,6 +28,10 @@ const user = require("./models/user.js");
 const passport = require("passport");
 const localStrategy = require("passport-local");
 const { register } = require("module");
+const { isLoggedIn, savedUrl, isOwner, isAuthor } = require("./middleware.js");
+const bookingsRouter = require("./routes/bookings.js");
+const adminRouter = require("./routes/admin.js");
+const chatbotRouter = require("./routes/chatbot.js");
 
 app.engine("ejs", ejsMate);
 
@@ -39,32 +43,32 @@ app.engine("ejs", ejsMate);
 
 //     },
 //     touchAfter:24*3600,
-    
+
 // })
 
 // store.on("error",(err)=>{
 //     console.log("error in mongo session store",err);
 // });
 
-const dbUrl=process.env.ATLASDB_URL;
+const dbUrl = process.env.ATLASDB_URL;
 
 
 const store = MongoStore.create({
-    mongoUrl : dbUrl,
-    crypto:{
-        secret:process.env.SECRET,
+    mongoUrl: dbUrl,
+    crypto: {
+        secret: process.env.SECRET,
 
     },
-    touchAfter:24*3600,
+    touchAfter: 24 * 3600,
 })
 
-store.on("error",(err)=>{
-    console.log("Error in mongo session store",err);
+store.on("error", (err) => {
+    console.log("Error in mongo session store", err);
 })
 
 const sessionOptions = {
-    store:store,
-    secret:process.env.SECRET,
+    store: store,
+    secret: process.env.SECRET,
     resave: false,
     saveUninitialized: true,
     cookie: {
@@ -103,6 +107,7 @@ app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
 
 app.use(express.urlencoded({ extended: true }));
+app.use(express.json());
 app.use(methodOverride("_method"));
 app.use(express.static(path.join(__dirname, "public")));
 
@@ -119,24 +124,20 @@ async function main() {
 
 }
 app.use((req, res, next) => {
-
-
-
-
+    res.locals.currUser = req.user || null ;
+    res.locals.searchQuery = req.query.q || "";
     res.locals.success = req.flash("success");
-    res.locals.error=req.flash("error");
-    res.locals.currUser=req.user;
-    // res.locals.added = req.session.added;
-    // res.locals.updated = req.session.updated;
-    // res.locals.deletedCount = req.session.deletedCount;
-    // res.locals.addReview = req.session.addReview;
-    // res.locals.reviewDeleted = req.session.reviewDeleted;
-
-
-
+    res.locals.error = req.flash("error");
     next();
-
 })
+app.get("/", (req, res) => {
+    res.redirect("/listings");
+});
+
+app.use("/bookings", bookingsRouter);
+app.use("/admin", adminRouter);
+app.use("/api", chatbotRouter);
+
 app.get("/getCookies", (req, res) => {
     res.cookie("konnichiwa", "kabir");
     res.cookie("hajimemashite", "welcome to japan kabir");
@@ -163,34 +164,39 @@ app.get("/signUp", (req, res) => {
     res.render("users/signUp");
 })
 
-app.post("/signUp", async (req, res,next) => {
+app.post("/signUp", async (req, res, next) => {
 
     try {
         let username = req.body.username;
         let email = req.body.email;
         let password = req.body.password;
+        const configuredAdmin = process.env.ADMIN_USERNAME ? process.env.ADMIN_USERNAME.trim() : "";
+        const isConfiguredAdmin = Boolean(
+            (configuredAdmin && username === configuredAdmin) ||
+            (process.env.ADMIN_SECRET && req.body.adminCode === process.env.ADMIN_SECRET)
+        );
 
         let newUser2 = new user({
             email: email,
             username: username,
-
+            role: isConfiguredAdmin ? "admin" : "user"
         })
 
         let registeredUser2 = await user.register(newUser2, password);
         console.log(registeredUser2);
-        req.login(registeredUser2,(err)=>{
-            if(err){
+        req.login(registeredUser2, (err) => {
+            if (err) {
                 return next(err);
             }
-            req.flash("success","logged in");
-             res.redirect("/listings");
+            req.flash("success", "logged in");
+            res.redirect("/listings");
 
         })
 
-       
 
-    }catch(err){
-        req.flash("error",err.message);
+
+    } catch (err) {
+        req.flash("error", err.message);
         res.redirect("/signUp");
     }
 
@@ -200,29 +206,34 @@ app.post("/signUp", async (req, res,next) => {
 
 })
 
-app.get("/login",(req,res)=>{
+app.get("/login", (req, res) => {
     res.render("users/login");
 })
 
 app.post("/login",
     savedUrl,
     passport.authenticate("local",
-    {failureRedirect:"/login",failureFlash:true})
-,   async (req,res)=>{
-    req.flash("success","log in successfull");
-    let destination=res.locals.redirectUrl || "/listings";
-    delete req.session.returnTo;
-    res.redirect(destination);
+        { failureRedirect: "/login", failureFlash: true })
+    , async (req, res) => {
+        const configuredAdmin = process.env.ADMIN_USERNAME ? process.env.ADMIN_USERNAME.trim() : "";
+        if (configuredAdmin && req.user && req.user.username === configuredAdmin && req.user.role !== "admin") {
+            req.user.role = "admin";
+            await req.user.save();
+        }
+        req.flash("success", "log in successfull");
+        let destination = res.locals.redirectUrl || "/listings";
+        delete req.session.returnTo;
+        res.redirect(destination);
 
 
-})
+    })
 
-app.get("/logout",(req,res,next)=>{
-    req.logout((err)=>{
-        if(err){
+app.get("/logout", (req, res, next) => {
+    req.logout((err) => {
+        if (err) {
             return next(err);
         }
-        req.flash("success","logged out");
+        req.flash("success", "logged out");
         res.redirect("/listings");
     })
 })
@@ -231,46 +242,30 @@ app.get("/logout",(req,res,next)=>{
 
 app.get("/listings", async (req, res, next) => {
     try {
-        let allListing = await listing.find({});
-        res.render("listings/index", { allListing });
+        const q = (req.query.q || "").trim();
+        let filter = {};
+        if (q) {
+            const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            const rx = new RegExp(escaped, "i");
+            filter = {
+                $or: [{ title: rx }, { location: rx }, { country: rx }, { description: rx }]
+            };
+        }
+        let allListing = await listing.find(filter).sort({ _id: -1 });
+        res.render("listings/index", { allListing, searchQuery: q });
 
     } catch (err) {
         next(err);
     }
-
-
-
-
 })
 
-function isLoggedIn(req,res,next){
-    console.log(req.user);
-    if(!req.isAuthenticated()){
-        if(req.method==="GET"){
-            req.session.returnTo=req.originalUrl;
-
-        }
-        
-        req.flash("error","please login first");
-        return res.redirect("/login");
-
-    }
-    next();
-}
-
-function savedUrl(req,res,next){
-    if(req.session.returnTo){
-        res.locals.redirectUrl=req.session.returnTo;
-    }
-    next();
-};
-app.get("/listings/new",isLoggedIn, (req, res) => {
+app.get("/listings/new", isLoggedIn, (req, res) => {
     res.render("listings/new");
 
-    
+
 })
 
-app.post("/listings",isLoggedIn, async (req, res, next) => {
+app.post("/listings", isLoggedIn, async (req, res, next) => {
 
 
     try {
@@ -292,7 +287,7 @@ app.post("/listings",isLoggedIn, async (req, res, next) => {
         if (!req.body.country) {
             throw new expressError(400, "field country is required");
         }
-        console.log( "this is your image url",req.body.image);
+        console.log("this is your image url", req.body.image);
 
         let title = req.body.title;
         let description = req.body.description;
@@ -304,21 +299,21 @@ app.post("/listings",isLoggedIn, async (req, res, next) => {
             title: title,
             description: description,
             image: {
-                url:image
+                url: image
             },
             price: price,
             location: location,
             country: country,
-            owner:req.user._id
+            owner: req.user._id
         })
         await newlisting.save()
-        
+
         if (!req.session.added) {
             req.session.added = 0;
         }
 
         req.session.added += 1;
-        
+
         req.flash("success", `${req.session.added} listing${req.session.added > 1 ? "s" : ""} added successfully!`);
         res.redirect("/listings");
 
@@ -332,11 +327,13 @@ app.post("/listings",isLoggedIn, async (req, res, next) => {
 app.get("/listings/:id", async (req, res, next) => {
     try {
         let id = req.params.id;
-        let list = await listing.findById(id).populate({path:"reviews",populate:{
-            path:"author",
-        }}).populate("owner");
-        if(!list){
-            req.flash("error"," listing does not exist !");
+        let list = await listing.findById(id).populate({
+            path: "reviews", populate: {
+                path: "author",
+            }
+        }).populate("owner");
+        if (!list) {
+            req.flash("error", " listing does not exist !");
             return res.redirect("/listings");
         }
         console.log(list);
@@ -350,22 +347,7 @@ app.get("/listings/:id", async (req, res, next) => {
 
 })
 
-async function isOwner(req,res,next){
-    let id = req.params.id;
-    let foundlisting = await listing.findById(id);
-
-    if(!foundlisting || !foundlisting.owner.equals(req.user._id)){
-        req.flash("error","access denied , only owner have permission to make changes "); // for admin login change isOwner function req.user.role!==admin
-        return res.redirect("/listings/" + id);
-    }
-    next();
-
-
-    
-}
-
-
-app.get("/listings/:id/edit", isLoggedIn,isOwner,async (req, res, next) => {
+app.get("/listings/:id/edit", isLoggedIn, isOwner, async (req, res, next) => {
     try {
         let id = req.params.id;
         let user = await listing.findById(id);
@@ -379,7 +361,7 @@ app.get("/listings/:id/edit", isLoggedIn,isOwner,async (req, res, next) => {
 
 })
 
-app.put("/listings/:id",isLoggedIn, isOwner,async (req, res, next) => {
+app.put("/listings/:id", isLoggedIn, isOwner, async (req, res, next) => {
 
 
 
@@ -442,7 +424,7 @@ app.put("/listings/:id",isLoggedIn, isOwner,async (req, res, next) => {
 
 
 })
-app.delete("/listings/:id",isLoggedIn, isOwner,async (req, res, next) => {
+app.delete("/listings/:id", isLoggedIn, isOwner, async (req, res, next) => {
     try {
         let id = req.params.id;
         if (!req.session.deletedCount) {
@@ -469,7 +451,7 @@ app.delete("/listings/:id",isLoggedIn, isOwner,async (req, res, next) => {
 
 })
 
-app.post("/listings/:id/reviews",isLoggedIn, async (req, res, next) => {
+app.post("/listings/:id/reviews", isLoggedIn, async (req, res, next) => {
 
 
 
@@ -490,7 +472,7 @@ app.post("/listings/:id/reviews",isLoggedIn, async (req, res, next) => {
         let newReview = new review({
             rating: Number(req.body.rating),
             comment: req.body.comment,
-            author:req.user._id,
+            author: req.user._id,
 
 
         })
@@ -519,22 +501,7 @@ app.post("/listings/:id/reviews",isLoggedIn, async (req, res, next) => {
 
 )
 
-async function isAuthor(req,res,next){
-    let reviewId = req.params.reviewId;
-    let id=req.params.id;
-    let user = await review.findById(reviewId);
-    if(!user || !user.author.equals(req.user._id)){
-        req.flash("error","access denied, only author can delete their review");
-        return res.redirect(`/listings/${id}`);
-        
-
-
-    }
-    next();
-
-}
-
-app.delete("/listings/:id/reviews/:reviewId",isLoggedIn,isAuthor, async (req, res) => {
+app.delete("/listings/:id/reviews/:reviewId", isLoggedIn, isAuthor, async (req, res) => {
     let id = req.params.id;
     let reviewId = req.params.reviewId;
     // for(let i=0;i<listing.reviews.length;i++){
@@ -563,7 +530,7 @@ app.all(/.*/, (req, res, next) => {
 });
 app.use((err, req, res, next) => {
 
-    if(res.headersSent){
+    if (res.headersSent) {
         return next(err);
     }
     let status = err.status || 500;
@@ -582,5 +549,3 @@ app.use((err, req, res, next) => {
 // return next(new expressError(400,"please enter the required fields"))}};
 
 // https://airbnbproject-mern-stack-g97r.onrender.com/listings
-
-

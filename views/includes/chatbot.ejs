@@ -1,0 +1,37 @@
+<!-- Floating WanderBot Chatbot Widget -->
+<div id="wanderbot-root">
+    <button id="wanderbot-toggle" class="wanderbot-fab shadow" aria-label="Open WanderBot Assistant" title="Chat with WanderBot">
+        <i class="fa-solid fa-comment-dots"></i>
+    </button>
+
+    <div id="wanderbot-window" class="wanderbot-panel shadow-lg d-none" role="dialog" aria-label="WanderBot Travel Assistant">
+        <div class="wanderbot-header">
+            <div class="d-flex align-items-center gap-2">
+                <span class="wanderbot-avatar"><i class="fa-solid fa-compass"></i></span>
+                <div>
+                    <div class="fw-bold small mb-0">WanderBot Concierge</div>
+                    <div class="wanderbot-status">Online · Stays & Booking Help</div>
+                </div>
+            </div>
+            <div class="d-flex align-items-center gap-1">
+                <button id="wanderbot-clear" class="btn btn-sm text-white-50 p-1" title="Clear chat">
+                    <i class="fa-solid fa-rotate-right"></i>
+                </button>
+                <button id="wanderbot-close" class="btn btn-sm text-white p-1" title="Close chat">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+        </div>
+
+        <div id="wanderbot-messages" class="wanderbot-messages"></div>
+
+        <div id="wanderbot-suggestions" class="wanderbot-suggestions"></div>
+
+        <form id="wanderbot-form" class="wanderbot-input-row">
+            <input type="text" id="wanderbot-input" class="form-control form-control-sm" placeholder="Ask about stays, prices, booking..." autocomplete="off" required>
+            <button type="submit" class="btn btn-sm add-btn text-white px-3">
+                <i class="fa-solid fa-paper-plane"></i>
+            </button>
+        </form>
+    </div>
+</div>

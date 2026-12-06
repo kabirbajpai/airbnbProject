@@ -1,15 +1,57 @@
-<footer>
-    <div class="f-info">
-        <div class="f-info-socials">
-            <i class="fa-brands fa-facebook-f"></i>
-            <i class="fa-brands fa-square-instagram"></i>
-            <i class="fa-brands fa-linkedin-in"></i>
-            
+<footer class="airbnb-footer pt-5 pb-4 mt-5">
+    <div class="container-xl px-3 px-md-4">
+        <div class="row g-4 pb-4 border-bottom">
+            <div class="col-12 col-md-4">
+                <h6 class="airbnb-footer-heading">Support</h6>
+                <ul class="airbnb-footer-links">
+                    <li><a href="/listings">Help Centre</a></li>
+                    <li><a href="/listings">AirCover</a></li>
+                    <li><a href="/listings">Anti-discrimination</a></li>
+                    <li><a href="/listings">Disability support</a></li>
+                    <li><a href="/listings">Cancellation options</a></li>
+                </ul>
+            </div>
+            <div class="col-12 col-md-4">
+                <h6 class="airbnb-footer-heading">Hosting</h6>
+                <ul class="airbnb-footer-links">
+                    <li><a href="/listings/new">Airbnb your home</a></li>
+                    <li><a href="/listings/new">AirCover for Hosts</a></li>
+                    <li><a href="/listings">Hosting resources</a></li>
+                    <li><a href="/listings">Community forum</a></li>
+                    <li><a href="/listings">Hosting responsibly</a></li>
+                </ul>
+            </div>
+            <div class="col-12 col-md-4">
+                <h6 class="airbnb-footer-heading">Wanderlust</h6>
+                <ul class="airbnb-footer-links">
+                    <li><a href="/listings">Newsroom</a></li>
+                    <li><a href="/listings">New features</a></li>
+                    <li><a href="/listings">Careers</a></li>
+                    <li><a href="/listings">Investors</a></li>
+                    <li><a href="/listings">Wanderlust.org emergency stays</a></li>
+                </ul>
+            </div>
         </div>
-        <div>&copy;Wanderlust private limited</div>
-        <div class="f-info-links">
-            <a href="/privacy">privacy</a>
-            <a href="/terms">terms</a>
+
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-center pt-4 gap-3">
+            <div class="d-flex flex-wrap align-items-center gap-2 text-muted small">
+                <span>&copy; <%= new Date().getFullYear() %> Wanderlust, Inc.</span>
+                <span>&middot;</span>
+                <a href="/privacy">Privacy</a>
+                <span>&middot;</span>
+                <a href="/terms">Terms</a>
+                <span>&middot;</span>
+                <a href="/listings">Sitemap</a>
+            </div>
+            <div class="d-flex align-items-center gap-3 fw-semibold small">
+                <span><i class="fa-solid fa-globe me-1"></i> English (IN)</span>
+                <span>₹ INR</span>
+                <div class="d-flex align-items-center gap-2 ms-2 fs-6">
+                    <a href="#" aria-label="Facebook"><i class="fa-brands fa-square-facebook"></i></a>
+                    <a href="#" aria-label="X"><i class="fa-brands fa-square-x-twitter"></i></a>
+                    <a href="#" aria-label="Instagram"><i class="fa-brands fa-square-instagram"></i></a>
+                </div>
+            </div>
         </div>
     </div>
 </footer>

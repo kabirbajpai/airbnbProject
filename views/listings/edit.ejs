@@ -1,44 +1,53 @@
-<% layout("layouts/boilerplate")%>
+<% layout("layouts/boilerplate") %>
 
-<body>
-    <h1>Edit listing</h1>
-    <form method="post" action="/listings/<%=user._id%>?_method=PUT" novalidate class="needs-validation">
+<div class="row mt-4 mb-5">
+    <div class="col-12 col-md-10 col-lg-7 mx-auto">
+        <div class="card border rounded-4 shadow-sm p-4 p-md-5">
+            <h2 class="fw-bold mb-1">Edit your listing</h2>
+            <p class="text-muted small mb-4">Update your property details and pricing.</p>
 
-        <div class="mb-3">
-            <label for="title" class="form-label">title</label>
-            <input type="text" name="title" value="<%=user.title%>" class="form-control" required>
+            <form method="post" action="/listings/<%= user._id %>?_method=PUT" novalidate class="needs-validation">
+                <div class="mb-3">
+                    <label for="title" class="form-label small fw-semibold">Title</label>
+                    <input type="text" id="title" name="title" value="<%= user.title %>" class="form-control airbnb-form-control" required>
+                    <div class="invalid-feedback">Please enter a title.</div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="description" class="form-label small fw-semibold">Description</label>
+                    <textarea id="description" name="description" rows="4" class="form-control airbnb-form-control" required><%= user.description %></textarea>
+                    <div class="invalid-feedback">Please enter a description.</div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="image" class="form-label small fw-semibold">Image URL</label>
+                    <input type="text" id="image" name="image[url]" value="<%= user.image && user.image.url ? user.image.url : '' %>" class="form-control airbnb-form-control">
+                </div>
+
+                <div class="row g-3">
+                    <div class="mb-3 col-md-5">
+                        <label for="price" class="form-label small fw-semibold">Price per night (₹)</label>
+                        <input type="number" id="price" name="price" value="<%= user.price %>" class="form-control airbnb-form-control" min="1" required>
+                        <div class="invalid-feedback">Please enter a valid price.</div>
+                    </div>
+                    <div class="mb-3 col-md-7">
+                        <label for="country" class="form-label small fw-semibold">Country</label>
+                        <input type="text" id="country" name="country" value="<%= user.country %>" class="form-control airbnb-form-control" required>
+                        <div class="invalid-feedback">Please enter a country.</div>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label for="location" class="form-label small fw-semibold">Location</label>
+                    <input type="text" id="location" name="location" value="<%= user.location %>" class="form-control airbnb-form-control" required>
+                    <div class="invalid-feedback">Please enter a location.</div>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a href="/listings/<%= user._id %>" class="btn airbnb-outline-btn px-4 py-2">Cancel</a>
+                    <button class="btn airbnb-cta-btn px-4 py-2">Save changes</button>
+                </div>
+            </form>
         </div>
-
-        <div class="mb-3">
-            <label for="description" class="form-label">description</label>
-            <textarea name="description" type="text" class="form-control" required><%=user.description%></textarea>
-        </div>
-
-        <div class="mb-3">
-            <label for="image" class="form-label">image link</label>
-            <input type="text" name="image[url]" value="<%=user.image.url%>" class="form-control">
-        </div>
-
-        <div class="mb-3">
-            <label for="price" class="form-label">price</label>
-            <input type="number" name="price" value="<%=user.price%>" class="form-control" required>
-        </div>
-
-        <div class="mb-3">
-            <label for="country" class="form-label">country</label>
-            <input type="text" name="country" value="<%=user.country%>" class="form-control" required>
-        </div>
-
-        <div class="mb-3">
-            <label for="location" class="form-label">location</label>
-            <input type="text" name="location" value="<%=user.location%>" class="form-control" required>
-        </div>
-
-        <br>
-        <button class="btn btn-dark add-btn">edit</button>
-        <br></br>
-
-    </form>
-    <script src="/css/script.js"></script>
-</body>
-
+    </div>
+</div>

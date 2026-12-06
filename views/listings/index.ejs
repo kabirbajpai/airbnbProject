@@ -1,32 +1,257 @@
-<% layout("layouts/boilerplate")%> 
+<% layout("layouts/boilerplate") %>
 
-<div class="mt-3">
-    <h3>All Listings</h3>
-    
+<!-- Airbnb-style Sticky Category Filter Bar & Tax Toggle -->
+<div class="filters-bar-wrapper">
+    <div class="filters-bar">
+        <div class="filters-scroll-container">
+            <button type="button" class="filter-scroll-arrow d-none d-md-inline-flex me-2" id="scroll-left-btn" aria-label="Scroll categories left">
+                <i class="fa-solid fa-chevron-left"></i>
+            </button>
+
+            <div class="filters-scroll" id="category-filters">
+                <button type="button" class="filter-item active" data-category="all">
+                    <i class="fa-solid fa-fire"></i>
+                    <span>Trending</span>
+                </button>
+                <button type="button" class="filter-item" data-category="beach">
+                    <i class="fa-solid fa-umbrella-beach"></i>
+                    <span>Beachfront</span>
+                </button>
+                <button type="button" class="filter-item" data-category="mountain">
+                    <i class="fa-solid fa-mountain-sun"></i>
+                    <span>Mountains</span>
+                </button>
+                <button type="button" class="filter-item" data-category="city">
+                    <i class="fa-solid fa-city"></i>
+                    <span>Iconic cities</span>
+                </button>
+                <button type="button" class="filter-item" data-category="villa">
+                    <i class="fa-solid fa-chess-rook"></i>
+                    <span>Castles</span>
+                </button>
+                <button type="button" class="filter-item" data-category="lake">
+                    <i class="fa-solid fa-water"></i>
+                    <span>Lakefront</span>
+                </button>
+                <button type="button" class="filter-item" data-category="cabin">
+                    <i class="fa-solid fa-house-chimney-window"></i>
+                    <span>Cabins</span>
+                </button>
+                <button type="button" class="filter-item" data-category="pool">
+                    <i class="fa-solid fa-person-swimming"></i>
+                    <span>Amazing pools</span>
+                </button>
+                <button type="button" class="filter-item" data-category="countryside">
+                    <i class="fa-solid fa-tractor"></i>
+                    <span>Countryside</span>
+                </button>
+                <button type="button" class="filter-item" data-category="tropical">
+                    <i class="fa-solid fa-sun"></i>
+                    <span>Tropical</span>
+                </button>
+                <button type="button" class="filter-item" data-category="design">
+                    <i class="fa-solid fa-compass-drafting"></i>
+                    <span>Design</span>
+                </button>
+                <button type="button" class="filter-item" data-category="safari">
+                    <i class="fa-solid fa-campground"></i>
+                    <span>Nature</span>
+                </button>
+            </div>
+
+            <button type="button" class="filter-scroll-arrow d-none d-md-inline-flex ms-2" id="scroll-right-btn" aria-label="Scroll categories right">
+                <i class="fa-solid fa-chevron-right"></i>
+            </button>
+        </div>
+
+        <div class="tax-toggle-pill d-none d-lg-flex">
+            <label class="form-check-label mb-0" for="taxSwitch" style="cursor: pointer;">Display total after taxes</label>
+            <div class="form-check form-switch mb-0">
+                <input class="form-check-input" type="checkbox" role="switch" id="taxSwitch" style="cursor: pointer;">
+            </div>
+        </div>
+    </div>
 </div>
 
-    <div class="row row-cols-lg-3 row-cols-md-2 row-cols-sm-1 mt-3">
-        <% for (let data of allListing) { %>
-            <a class="removeline" href="/listings/<%=data._id%>">
-                <div class="card col listing-card">
-                    <img src="<%=data.image.url%>" class="card-img-top" style="height: 20rem;">
-                    <div class="card-img-overlay"></div>
-                    <div class="card-body">
-                        <p class="card-text">
-                            <b>
-                                <%=data.title%>
-                            </b><br>
+<% if (typeof searchQuery !== 'undefined' && searchQuery) { %>
+    <div class="d-flex justify-content-between align-items-center mt-3 mb-1">
+        <p class="mb-0 text-muted small">
+            Showing <b><%= allListing.length %></b> stay<%= allListing.length === 1 ? '' : 's' %> for "<b><%= searchQuery %></b>"
+        </p>
+        <a href="/listings" class="btn btn-sm airbnb-outline-btn rounded-pill px-3">Clear search</a>
+    </div>
+<% } %>
 
-                            <%= data.price ? data.price.toLocaleString("en-IN") : "N/A" %> /night
-
-                        </p>
+<% if (allListing.length === 0) { %>
+    <div class="text-center py-5 my-5">
+        <i class="fa-regular fa-compass text-muted mb-3" style="font-size: 2.75rem;"></i>
+        <h4 class="fw-bold">No exact matches</h4>
+        <p class="text-muted">Try changing or removing some of your filters or exploring all stays.</p>
+        <a href="/listings" class="btn airbnb-cta-btn px-4 py-2 mt-2">Remove all filters</a>
+    </div>
+<% } else { %>
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-xl-4 g-4 mt-2 mb-5" id="listings-grid">
+        <% for (let data of allListing) { 
+            const searchHaystack = `${data.title || ''} ${data.description || ''} ${data.location || ''} ${data.country || ''}`.toLowerCase();
+            const basePrice = Number(data.price || 0);
+            const totalPrice = Math.round(basePrice * 1.12);
+            const hasReviews = data.reviews && data.reviews.length > 0;
+        %>
+            <div class="col listing-col" data-keywords="<%= searchHaystack %>">
+                <div class="card listing-card h-100">
+                    <div class="listing-img-wrap">
+                        <a href="/listings/<%= data._id %>" class="d-block w-100 h-100">
+                            <img src="<%= (data.image && data.image.url) ? data.image.url : 'https://images.unsplash.com/photo-1768205250679-37ce763e98c4?q=80&w=1974&auto=format&fit=crop' %>"
+                                 alt="<%= data.title %>"
+                                 loading="lazy">
+                        </a>
+                        <% if (hasReviews) { %>
+                            <span class="guest-fav-badge">Guest favourite</span>
+                        <% } %>
+                        <button type="button"
+                                class="listing-heart-btn"
+                                data-id="<%= data._id %>"
+                                aria-label="Save to wishlist">
+                            <i class="fa-solid fa-heart"></i>
+                        </button>
                     </div>
-                    
+                    <a class="removeline d-block" href="/listings/<%= data._id %>">
+                        <div class="card-body listing-card-body">
+                            <div class="d-flex justify-content-between align-items-start gap-2">
+                                <div class="listing-meta-title text-truncate">
+                                    <%= data.location %><%= data.country ? `, ${data.country}` : '' %>
+                                </div>
+                                <div class="small fw-medium text-nowrap d-flex align-items-center gap-1">
+                                    <i class="fa-solid fa-star" style="font-size: 0.72rem;"></i>
+                                    <span><%= hasReviews ? '4.92' : 'New' %></span>
+                                </div>
+                            </div>
+                            <div class="listing-meta-sub text-truncate"><%= data.title %></div>
+                            <div class="listing-meta-sub">Flexible dates</div>
+                            <div class="listing-meta-price">
+                                <span class="price-display fw-semibold"
+                                      data-base="₹<%= basePrice.toLocaleString('en-IN') %>"
+                                      data-tax="₹<%= totalPrice.toLocaleString('en-IN') %>">
+                                    ₹<%= basePrice.toLocaleString('en-IN') %>
+                                </span>
+                                <span class="text-muted fw-normal price-suffix"> night</span>
+                            </div>
+                        </div>
+                    </a>
                 </div>
-                </a>
-                <% } %>
-            
-
+            </div>
+        <% } %>
     </div>
 
-    
+    <div id="category-empty-state" class="text-center py-5 my-4 d-none">
+        <i class="fa-regular fa-compass text-muted mb-3" style="font-size: 2.5rem;"></i>
+        <h5 class="fw-bold">No stays in this category yet</h5>
+        <p class="text-muted small">Try another category or browse all available stays.</p>
+        <button type="button" class="btn airbnb-outline-btn px-4 py-2" id="reset-category-btn">Show all stays</button>
+    </div>
+<% } %>
+
+<script>
+    (() => {
+        const filterScroll = document.getElementById("category-filters");
+        const scrollLeftBtn = document.getElementById("scroll-left-btn");
+        const scrollRightBtn = document.getElementById("scroll-right-btn");
+        const filterBtns = document.querySelectorAll("#category-filters .filter-item");
+        const cols = document.querySelectorAll("#listings-grid .listing-col");
+        const emptyState = document.getElementById("category-empty-state");
+        const resetBtn = document.getElementById("reset-category-btn");
+        const taxSwitch = document.getElementById("taxSwitch");
+
+        if (scrollLeftBtn && filterScroll) {
+            scrollLeftBtn.addEventListener("click", () => filterScroll.scrollBy({ left: -260, behavior: "smooth" }));
+        }
+        if (scrollRightBtn && filterScroll) {
+            scrollRightBtn.addEventListener("click", () => filterScroll.scrollBy({ left: 260, behavior: "smooth" }));
+        }
+
+        const categoryKeywords = {
+            all: [],
+            beach: ["beach", "ocean", "sea", "coast", "island", "malibu", "cancun", "bali", "fiji", "phuket", "goa"],
+            mountain: ["mountain", "aspen", "alps", "banff", "ski", "retreat", "hill", "manali", "shimla"],
+            city: ["city", "downtown", "loft", "tokyo", "new york", "london", "paris", "dubai", "penthouse", "apartment", "mumbai"],
+            villa: ["villa", "castle", "historic", "palace", "tuscany", "florence", "manor", "jaipur", "udaipur"],
+            lake: ["lake", "lakefront", "river", "canal", "amsterdam", "venice", "udaipur"],
+            cabin: ["cabin", "treehouse", "cottage", "lodge", "chalet", "wood"],
+            pool: ["pool", "resort", "infinity", "oasis"],
+            countryside: ["countryside", "farm", "meadow", "village", "vineyard", "rustic"],
+            tropical: ["tropical", "palm", "island", "bali", "fiji", "goa", "kerala"],
+            design: ["design", "modern", "minimal", "loft", "architect", "studio"],
+            safari: ["safari", "desert", "camp", "nature", "eco", "wild", "serengeti", "forest"]
+        };
+
+        function applyCategory(cat) {
+            filterBtns.forEach((b) => b.classList.toggle("active", b.dataset.category === cat));
+            const keys = categoryKeywords[cat] || [];
+            let visibleCount = 0;
+
+            cols.forEach((col) => {
+                if (cat === "all") {
+                    col.classList.remove("d-none");
+                    visibleCount++;
+                    return;
+                }
+                const text = col.dataset.keywords || "";
+                const matches = keys.some((k) => text.includes(k));
+                col.classList.toggle("d-none", !matches);
+                if (matches) visibleCount++;
+            });
+
+            if (emptyState) {
+                emptyState.classList.toggle("d-none", visibleCount > 0);
+            }
+        }
+
+        filterBtns.forEach((btn) => {
+            btn.addEventListener("click", () => applyCategory(btn.dataset.category));
+        });
+
+        if (resetBtn) {
+            resetBtn.addEventListener("click", () => applyCategory("all"));
+        }
+
+        if (taxSwitch) {
+            taxSwitch.addEventListener("change", () => {
+                const showTax = taxSwitch.checked;
+                document.querySelectorAll(".price-display").forEach((el) => {
+                    el.textContent = showTax ? el.dataset.tax : el.dataset.base;
+                    el.classList.toggle("text-decoration-underline", showTax);
+                });
+                document.querySelectorAll(".price-suffix").forEach((el) => {
+                    el.textContent = showTax ? " total before taxes" : " night";
+                });
+            });
+        }
+
+        // Persist wishlist hearts in localStorage
+        const STORAGE_KEY = "wanderlust_wishlist";
+        let likedIds = [];
+        try {
+            likedIds = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        } catch (e) {
+            likedIds = [];
+        }
+
+        document.querySelectorAll(".listing-heart-btn").forEach((btn) => {
+            const id = btn.dataset.id;
+            if (likedIds.includes(id)) {
+                btn.classList.add("liked");
+            }
+            btn.addEventListener("click", (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                btn.classList.toggle("liked");
+                if (btn.classList.contains("liked")) {
+                    if (!likedIds.includes(id)) likedIds.push(id);
+                } else {
+                    likedIds = likedIds.filter((x) => x !== id);
+                }
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(likedIds));
+            });
+        });
+    })();
+</script>
