@@ -4,7 +4,7 @@ const initData = require("./data.js");
 const Listing = require("../models/listing");
 
 async function main() {
-    await mongoose.connect("mongodb://127.0.0.1:27017/wanderlust");
+    await mongoose.connect("mongodb+srv://ankushboi890_db_user:cr7lm10nj@cluster0.mfkykoi.mongodb.net/");
     console.log("Connected to DB");
 }
 
